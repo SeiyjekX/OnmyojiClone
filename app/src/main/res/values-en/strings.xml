@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Onmyoji Cloner</string>
+
+    <string name="home_count">Apps in circle %1$d</string>
+    <string name="btn_add">Add</string>
+    <string name="empty_title">The circle is empty</string>
+    <string name="empty_body">Press Add and choose an app to clone</string>
+    <string name="banner_engine">No virtual core linked yet, so launching and clearing data will not work. See the README</string>
+
+    <string name="slot_label">Slot %1$d</string>
+    <string name="action_clone">Clone again</string>
+    <string name="action_clone_sub">Make another slot from this app</string>
+    <string name="action_delete">Delete app</string>
+    <string name="action_delete_sub">Remove this slot and all its data</string>
+    <string name="action_clear">Clear data</string>
+    <string name="action_clear_sub">Wipe the app data and cache</string>
+    <string name="confirm_delete">Remove %1$s from the circle</string>
+    <string name="confirm_clear">Wipe data and cache of %1$s</string>
+    <string name="confirm_yes">Confirm</string>
+    <string name="confirm_no">Cancel</string>
+
+    <string name="pick_title">Choose app</string>
+    <string name="pick_search">Search apps</string>
+    <string name="pick_empty">No matching apps</string>
+    <string name="pick_has">%1$d slots already</string>
+    <string name="pick_add">Add</string>
+
+    <string name="ritual_loading_title">Opening the torii gate</string>
+    <string-array name="ritual_loading_steps">
+        <item>Waking the app spirit</item>
+        <item>Lighting the spirit fire</item>
+        <item>The gate is open</item>
+    </string-array>
+
+    <string name="ritual_add_title">Summoning rite</string>
+    <string-array name="ritual_add_steps">
+        <item>Drawing the circle</item>
+        <item>Inscribing the talisman</item>
+        <item>Sealing the app spirit</item>
+    </string-array>
+
+    <string name="ritual_clone_title">Split-body spell</string>
+    <string-array name="ritual_clone_steps">
+        <item>Dividing the spirit</item>
+        <item>Passing on the talisman</item>
+        <item>The twin awakens</item>
+    </string-array>
+
+    <string name="ritual_clear_title">Purification rite</string>
+    <string-array name="ritual_clear_steps">
+        <item>Scattering salt</item>
+        <item>Erasing lingering marks</item>
+        <item>The circle is clean</item>
+    </string-array>
+
+    <string name="ritual_delete_title">Unsealing rite</string>
+    <string-array name="ritual_delete_steps">
+        <item>Tearing the talisman</item>
+        <item>Releasing the spirit</item>
+        <item>Ash drifts away on the wind</item>
+    </string-array>
+
+    <string name="msg_added">%1$s added</string>
+    <string name="msg_added_pending">%1$s saved, but no virtual core is linked to launch it</string>
+    <string name="msg_cloned">Another slot of %1$s created</string>
+    <string name="msg_deleted">%1$s removed</string>
+    <string name="msg_cleared">Data of %1$s cleared</string>
+    <string name="msg_not_linked">No virtual core linked, this action is unavailable</string>
+    <string name="msg_failed">Action failed</string>
+
+    <string name="mock_title">Mock location</string>
+    <string name="mock_allowed">This app is set as the mock location app</string>
+    <string name="mock_not_allowed">This app is not selected as the mock location app</string>
+    <string name="mock_running">Sending location</string>
+    <string name="mock_stopped">Stopped</string>
+    <string name="mock_lat">Latitude</string>
+    <string name="mock_lng">Longitude</string>
+    <string name="mock_acc">Accuracy (meters)</string>
+    <string name="mock_start">Start sending</string>
+    <string name="mock_stop">Stop</string>
+    <string name="mock_open_dev">Open developer options</string>
+    <string name="mock_invalid">Invalid coordinates</string>
+    <string name="mock_need_perm">Location and notification permission is required</string>
+    <string name="mock_hint">In developer options pick Onmyoji Cloner as the mock location app, then come back and press start</string>
+    <string name="mock_notif_title">Mock location is running</string>
+    <string name="mock_denied">The system refused the mock location provider</string>
+</resources>

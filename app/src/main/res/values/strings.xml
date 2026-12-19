@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Onmyoji Cloner</string>
+
+    <string name="home_count">แอปในวงเวทย์ %1$d</string>
+    <string name="btn_add">Add</string>
+    <string name="empty_title">วงเวทย์ยังว่างอยู่</string>
+    <string name="empty_body">กดปุ่ม Add แล้วเลือกแอปที่ต้องการโคลน</string>
+    <string name="banner_engine">ยังไม่ได้เชื่อมแกนจำลอง จึงเปิดแอปและล้างข้อมูลไม่ได้ ดูขั้นตอนใน README</string>
+
+    <string name="slot_label">ช่องที่ %1$d</string>
+    <string name="action_clone">โคลนซ้ำ</string>
+    <string name="action_clone_sub">สร้างอีกช่องจากแอปเดิม</string>
+    <string name="action_delete">ลบแอป</string>
+    <string name="action_delete_sub">ลบช่องนี้พร้อมข้อมูลทั้งหมด</string>
+    <string name="action_clear">ล้างข้อมูล</string>
+    <string name="action_clear_sub">ล้างข้อมูลและแคชของแอป</string>
+    <string name="confirm_delete">ลบ %1$s ออกจากวงเวทย์</string>
+    <string name="confirm_clear">ล้างข้อมูลและแคชของ %1$s</string>
+    <string name="confirm_yes">ยืนยัน</string>
+    <string name="confirm_no">ยกเลิก</string>
+
+    <string name="pick_title">เลือกแอป</string>
+    <string name="pick_search">ค้นหาแอป</string>
+    <string name="pick_empty">ไม่พบแอปที่ค้นหา</string>
+    <string name="pick_has">มีแล้ว %1$d ช่อง</string>
+    <string name="pick_add">เพิ่ม</string>
+
+    <string name="ritual_loading_title">เปิดประตูโทริอิ</string>
+    <string-array name="ritual_loading_steps">
+        <item>ปลุกวิญญาณแอป</item>
+        <item>จุดไฟวิญญาณ</item>
+        <item>ประตูเปิดแล้ว</item>
+    </string-array>
+
+    <string name="ritual_add_title">พิธีเรียกแอป</string>
+    <string-array name="ritual_add_steps">
+        <item>ขีดวงเวทย์</item>
+        <item>จารึกยันต์</item>
+        <item>ผนึกวิญญาณแอป</item>
+    </string-array>
+
+    <string name="ritual_clone_title">คาถาแบ่งร่าง</string>
+    <string-array name="ritual_clone_steps">
+        <item>แบ่งร่างวิญญาณ</item>
+        <item>ถ่ายทอดยันต์</item>
+        <item>ร่างแยกตื่นขึ้น</item>
+    </string-array>
+
+    <string name="ritual_clear_title">พิธีชำระล้าง</string>
+    <string-array name="ritual_clear_steps">
+        <item>โปรยเกลือชำระ</item>
+        <item>ลบรอยเวทย์ที่ตกค้าง</item>
+        <item>วงเวทย์สะอาดแล้ว</item>
+    </string-array>
+
+    <string name="ritual_delete_title">พิธีถอนผนึก</string>
+    <string-array name="ritual_delete_steps">
+        <item>ฉีกยันต์</item>
+        <item>ปล่อยวิญญาณ</item>
+        <item>เถ้าถ่านหายไปกับสายลม</item>
+    </string-array>
+
+    <string name="msg_added">เพิ่ม %1$s แล้ว</string>
+    <string name="msg_added_pending">บันทึก %1$s แล้ว แต่ยังไม่มีแกนจำลองสำหรับเปิดแอป</string>
+    <string name="msg_cloned">โคลน %1$s อีกช่องแล้ว</string>
+    <string name="msg_deleted">ลบ %1$s แล้ว</string>
+    <string name="msg_cleared">ล้างข้อมูล %1$s แล้ว</string>
+    <string name="msg_not_linked">ยังไม่ได้เชื่อมแกนจำลอง ทำรายการนี้ไม่ได้</string>
+    <string name="msg_failed">ทำรายการไม่สำเร็จ</string>
+
+    <string name="mock_title">ตำแหน่งจำลอง</string>
+    <string name="mock_allowed">แอปนี้ถูกตั้งเป็นแอปตำแหน่งจำลองแล้ว</string>
+    <string name="mock_not_allowed">ยังไม่ได้เลือกแอปนี้เป็นแอปตำแหน่งจำลอง</string>
+    <string name="mock_running">กำลังส่งตำแหน่ง</string>
+    <string name="mock_stopped">หยุดอยู่</string>
+    <string name="mock_lat">ละติจูด</string>
+    <string name="mock_lng">ลองจิจูด</string>
+    <string name="mock_acc">ความแม่นยำ (เมตร)</string>
+    <string name="mock_start">เริ่มส่งตำแหน่ง</string>
+    <string name="mock_stop">หยุด</string>
+    <string name="mock_open_dev">เปิดตัวเลือกนักพัฒนา</string>
+    <string name="mock_invalid">พิกัดไม่ถูกต้อง</string>
+    <string name="mock_need_perm">ต้องอนุญาตตำแหน่งและการแจ้งเตือนก่อน</string>
+    <string name="mock_hint">ในตัวเลือกนักพัฒนา เลือก Onmyoji Cloner เป็นแอปตำแหน่งจำลอง แล้วกลับมากดเริ่ม</string>
+    <string name="mock_notif_title">ตำแหน่งจำลองกำลังทำงาน</string>
+    <string name="mock_denied">ระบบไม่อนุญาตให้ส่งตำแหน่งจำลอง</string>
+</resources>
