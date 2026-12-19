@@ -8,7 +8,7 @@
 2. Android Studio จะสร้าง Gradle wrapper ให้เอง หรือสั่ง `gradle wrapper --gradle-version 8.9` เอง
 3. กด Run หรือ `./gradlew assembleDebug`
 
-ต้องใช้ JDK 17, compileSdk 35, minSdk 24
+ต้องใช้ JDK 17, compileSdk 35, minSdk 26 (Android 8.0)
 
 ## หน้าจอและการใช้งาน
 
