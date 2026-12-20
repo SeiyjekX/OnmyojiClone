@@ -85,4 +85,10 @@
     <string name="mock_hint">ในตัวเลือกนักพัฒนา เลือก Onmyoji Cloner เป็นแอปตำแหน่งจำลอง แล้วกลับมากดเริ่ม</string>
     <string name="mock_notif_title">ตำแหน่งจำลองกำลังทำงาน</string>
     <string name="mock_denied">ระบบไม่อนุญาตให้ส่งตำแหน่งจำลอง</string>
+    <string name="action_google">บริการ Google</string>
+    <string name="action_google_sub_off">ติดตั้ง Play Services, Play Store ในช่องนี้</string>
+    <string name="action_google_sub_on">มีแล้ว แตะเพื่อถอนออกจากช่องนี้</string>
+    <string name="msg_google_on">ติดตั้งบริการ Google ให้ %1$s แล้ว</string>
+    <string name="msg_google_off">ถอนบริการ Google ออกจาก %1$s แล้ว</string>
+    <string name="msg_google_missing">เครื่องนี้ไม่มีบริการ Google ให้ใช้ร่วม</string>
 </resources>

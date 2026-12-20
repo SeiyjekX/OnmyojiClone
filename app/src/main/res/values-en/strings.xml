@@ -85,4 +85,10 @@
     <string name="mock_hint">In developer options pick Onmyoji Cloner as the mock location app, then come back and press start</string>
     <string name="mock_notif_title">Mock location is running</string>
     <string name="mock_denied">The system refused the mock location provider</string>
+    <string name="action_google">Google services</string>
+    <string name="action_google_sub_off">Add Play Services and Play Store to this slot</string>
+    <string name="action_google_sub_on">Installed. Tap to remove from this slot</string>
+    <string name="msg_google_on">Google services added to %1$s</string>
+    <string name="msg_google_off">Google services removed from %1$s</string>
+    <string name="msg_google_missing">This device has no Google services to share</string>
 </resources>

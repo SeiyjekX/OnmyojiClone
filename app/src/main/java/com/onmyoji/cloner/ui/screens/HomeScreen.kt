@@ -26,6 +26,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -73,6 +75,9 @@ private enum class Confirm { Clear, Delete }
 fun HomeScreen(
     entries: List<CloneEntry>,
     engineReady: Boolean,
+    googleSupported: Boolean,
+    googleSlots: Set<String>,
+    onGoogle: (CloneEntry) -> Unit,
     onAdd: () -> Unit,
     onOpen: (CloneEntry) -> Unit,
     onClone: (CloneEntry) -> Unit,
@@ -123,6 +128,9 @@ fun HomeScreen(
         selected?.let { entry ->
             ActionSheet(
                 entry = entry,
+                googleSupported = googleSupported,
+                googleOn = entry.id in googleSlots,
+                onGoogle = { selected = null; onGoogle(entry) },
                 onDismiss = { selected = null },
                 onClone = { selected = null; onClone(entry) },
                 onClear = { selected = null; onClear(entry) },
@@ -307,6 +315,9 @@ private fun AddButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
 @Composable
 private fun ActionSheet(
     entry: CloneEntry,
+    googleSupported: Boolean,
+    googleOn: Boolean,
+    onGoogle: () -> Unit,
     onDismiss: () -> Unit,
     onClone: () -> Unit,
     onClear: () -> Unit,
@@ -331,6 +342,7 @@ private fun ActionSheet(
                     .background(Brush.verticalGradient(listOf(Ink.Indigo2, Ink.Night)))
                     .goldBorder(shape, width = 1.2.dp)
                     .clickable(interactionSource = none, indication = null, onClick = {})
+                    .verticalScroll(rememberScrollState())
                     .padding(20.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -351,6 +363,14 @@ private fun ActionSheet(
                 when (confirm) {
                     null -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         ActionRow(OIcon.Copy, R.string.action_clone, R.string.action_clone_sub, Ink.Spirit, onClone)
+                        if (googleSupported) {
+                            ActionRow(
+                                OIcon.Seal,
+                                R.string.action_google,
+                                if (googleOn) R.string.action_google_sub_on else R.string.action_google_sub_off,
+                                Ink.Gold, onGoogle
+                            )
+                        }
                         ActionRow(OIcon.Purify, R.string.action_clear, R.string.action_clear_sub, Ink.Sakura) {
                             confirm = Confirm.Clear
                         }

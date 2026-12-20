@@ -7,8 +7,10 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.onmyoji.cloner.data.CloneEntry
 import com.onmyoji.cloner.data.CloneRepository
+import com.onmyoji.cloner.engine.BlackBoxEngine
 import com.onmyoji.cloner.engine.CloneEngine
 import com.onmyoji.cloner.engine.EngineNotLinked
+import com.onmyoji.cloner.engine.GoogleMissing
 import com.onmyoji.cloner.engine.Engines
 import com.onmyoji.cloner.ui.components.Ritual
 import com.onmyoji.cloner.ui.components.RitualKind
@@ -46,10 +48,22 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     val engineReady: Boolean get() = engine.isReady
 
+    private val _googleSlots = MutableStateFlow<Set<String>>(emptySet())
+    /** Ids of entries whose slot currently has Google services. */
+    val googleSlots: StateFlow<Set<String>> = _googleSlots
+    val googleSupported: Boolean get() = engine.googleSupported
+
+    fun refreshGoogle() {
+        viewModelScope.launch {
+            _googleSlots.value = _entries.value.filter { engine.hasGoogle(it) }.map { it.id }.toSet()
+        }
+    }
+
     private var busy = false
 
     init {
         loadApps()
+        refreshGoogle()
         runRitual(RitualKind.Loading) { }
     }
 
@@ -125,6 +139,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 createdAt = System.currentTimeMillis()
             )
             val result = engine.install(entry)
+            if (result.isSuccess && BlackBoxEngine.needsGoogle(pkg) && engine.googleSupported) {
+                engine.installGoogle(entry)
+            }
             val notLinked = result.exceptionOrNull() is EngineNotLinked
             if (result.isSuccess || notLinked) {
                 val next = _entries.value + entry
@@ -168,6 +185,22 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     else -> str(R.string.msg_failed)
                 }
             )
+        }
+    }
+
+    fun toggleGoogle(entry: CloneEntry) {
+        val on = entry.id in _googleSlots.value
+        runRitual(RitualKind.Add) {
+            val result = if (on) engine.removeGoogle(entry) else engine.installGoogle(entry)
+            toast(
+                when {
+                    result.isSuccess -> str(if (on) R.string.msg_google_off else R.string.msg_google_on, entry.displayName)
+                    result.exceptionOrNull() is GoogleMissing -> str(R.string.msg_google_missing)
+                    result.exceptionOrNull() is EngineNotLinked -> str(R.string.msg_not_linked)
+                    else -> str(R.string.msg_failed)
+                }
+            )
+            _googleSlots.value = _entries.value.filter { engine.hasGoogle(it) }.map { it.id }.toSet()
         }
     }
 

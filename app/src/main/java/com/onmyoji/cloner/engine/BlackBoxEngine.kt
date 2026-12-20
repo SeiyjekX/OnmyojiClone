@@ -47,7 +47,32 @@ class BlackBoxEngine : CloneEngine {
         c.uninstallPackageAsUser(entry.pkg, entry.userId)
     }
 
+    override val googleSupported: Boolean
+        get() = runCatching { BlackBoxCore.get().isSupportGms }.getOrDefault(false)
+
+    override suspend fun hasGoogle(entry: CloneEntry): Boolean =
+        core { it.isInstallGms(entry.userId) }.getOrDefault(false)
+
+    override suspend fun installGoogle(entry: CloneEntry): Result<Unit> {
+        if (!googleSupported) return Result.failure(GoogleMissing())
+        return core { c ->
+            if (c.getUsers().none { it.id == entry.userId }) c.createUser(entry.userId)
+            val r = c.installGms(entry.userId)
+            check(r.success) { r.msg ?: "Google services install failed" }
+        }
+    }
+
+    override suspend fun removeGoogle(entry: CloneEntry): Result<Unit> = core { c ->
+        c.stopPackage("com.google.android.gms", entry.userId)
+        check(c.uninstallGms(entry.userId)) { "Google services were not removed" }
+    }
+
     companion object {
+        /** Packages that cannot work without Google services in the same slot. */
+        fun needsGoogle(pkg: String): Boolean =
+            pkg.startsWith("com.google.android.") || pkg == "com.android.vending" ||
+                pkg == "com.android.chrome" || pkg.startsWith("com.google.earth")
+
         /** Called from Application.attachBaseContext in every process. */
         fun attach(base: Context) {
             val core = BlackBoxCore.get()

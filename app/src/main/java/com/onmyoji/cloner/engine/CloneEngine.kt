@@ -17,7 +17,15 @@ interface CloneEngine {
     suspend fun launch(entry: CloneEntry): Result<Unit>
     suspend fun clearData(entry: CloneEntry): Result<Unit>
     suspend fun uninstall(entry: CloneEntry): Result<Unit>
+
+    /** True when the real device has Google Mobile Services that can be shared with a slot. */
+    val googleSupported: Boolean get() = false
+    suspend fun hasGoogle(entry: CloneEntry): Boolean = false
+    suspend fun installGoogle(entry: CloneEntry): Result<Unit> = Result.failure(EngineNotLinked())
+    suspend fun removeGoogle(entry: CloneEntry): Result<Unit> = Result.failure(EngineNotLinked())
 }
+
+class GoogleMissing : Exception("This device has no Google Mobile Services")
 
 class EngineNotLinked : Exception("No virtualization core is linked")
 

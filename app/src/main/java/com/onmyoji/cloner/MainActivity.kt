@@ -54,6 +54,7 @@ private fun AppRoot(vm: MainViewModel = viewModel()) {
     val apps by vm.apps.collectAsStateWithLifecycle()
     val ritual by vm.ritual.collectAsStateWithLifecycle()
     val message by vm.message.collectAsStateWithLifecycle()
+    val googleSlots by vm.googleSlots.collectAsStateWithLifecycle()
 
     BackHandler(enabled = ritual != null || screen != Screen.Home) {
         if (ritual == null) vm.goHome()
@@ -79,6 +80,9 @@ private fun AppRoot(vm: MainViewModel = viewModel()) {
                     engineReady = vm.engineReady,
                     onAdd = vm::openPick,
                     onOpen = vm::launch,
+                    googleSupported = vm.googleSupported,
+                    googleSlots = googleSlots,
+                    onGoogle = vm::toggleGoogle,
                     onClone = vm::cloneAgain,
                     onClear = vm::clearData,
                     onDelete = vm::delete,
