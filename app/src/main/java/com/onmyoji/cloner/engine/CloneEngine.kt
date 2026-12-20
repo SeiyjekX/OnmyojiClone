@@ -32,5 +32,5 @@ class UnlinkedEngine : CloneEngine {
 
 object Engines {
     @Suppress("UNUSED_PARAMETER")
-    fun create(context: Context): CloneEngine = UnlinkedEngine()
+    fun create(context: Context): CloneEngine = BlackBoxEngine()
 }
