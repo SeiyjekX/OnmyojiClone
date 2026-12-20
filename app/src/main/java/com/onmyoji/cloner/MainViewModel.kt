@@ -195,8 +195,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun copyLog() {
         viewModelScope.launch(Dispatchers.IO) {
             val text = runCatching {
-                val p = Runtime.getRuntime().exec(arrayOf("logcat", "-d", "-t", "800", "-v", "threadtime"))
-                p.inputStream.bufferedReader().readText().takeLast(60_000)
+                val noise = listOf(
+                    "ApplicationPackageManager", "BLASTBufferQueue", "BufferQueue", "libPerfCtl",
+                    "OpenGLRenderer", "libMEOW", "ViewRootImpl", "TransactionThrottler"
+                )
+                val p = Runtime.getRuntime().exec(arrayOf("logcat", "-d", "-t", "6000", "-v", "threadtime"))
+                p.inputStream.bufferedReader().readLines()
+                    .filter { l -> noise.none { l.contains(it) } }
+                    .takeLast(500)
+                    .joinToString("\n")
+                    .takeLast(60_000)
             }.getOrDefault("")
             withContext(Dispatchers.Main) {
                 val cm = getApplication<Application>().getSystemService(android.content.Context.CLIPBOARD_SERVICE)
