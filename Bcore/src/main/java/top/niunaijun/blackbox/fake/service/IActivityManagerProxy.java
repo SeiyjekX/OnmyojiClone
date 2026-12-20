@@ -148,13 +148,23 @@ public class IActivityManagerProxy extends ClassInvocationStub {
                 if (auth.equals("settings")
                         || auth.equals("media")
                         || auth.equals("telephony")
+                        || auth.equals("com.google.settings")
                         || ((String) auth).contains("com.google.android.gms")
                         || ((String) auth).contains("com.android.vending")
                         || ((String) auth).contains("com.google.android.gsf")
                         || auth.equals("com.google.android.gms.chimera")
                         || auth.equals("com.huawei.android.launcher.settings")
                         || auth.equals("com.hihonor.android.launcher.settings")) {
-                    content = method.invoke(who, args);
+                    try {
+                        content = method.invoke(who, args);
+                    } catch (java.lang.reflect.InvocationTargetException e) {
+                        // Signature-protected Google providers (e.g. AppDoctor) deny the host uid.
+                        // Treat as "provider unavailable" instead of crashing the caller.
+                        if (e.getCause() instanceof SecurityException) {
+                            return null;
+                        }
+                        throw e;
+                    }
                     ContentProviderDelegate.update(content, (String) auth);
                     return content;
                 } else {

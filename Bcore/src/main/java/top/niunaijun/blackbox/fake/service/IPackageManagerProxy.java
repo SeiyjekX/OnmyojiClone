@@ -380,6 +380,41 @@ public class IPackageManagerProxy extends BinderInvocationStub {
         }
     }
 
+    // Guests call the system PackageInstaller with their own package name while running under the
+    // host uid; the system then rejects it ("Package X does not belong to <uid>"). Hand the guest an
+    // installer whose package-name arguments are rewritten to the host package.
+    @ProxyMethod("getPackageInstaller")
+    public static class GetPackageInstaller extends MethodHook {
+        @Override
+        protected Object hook(Object who, Method method, Object[] args) throws Throwable {
+            Object real = method.invoke(who, args);
+            if (real == null) return null;
+            try {
+                Class<?> iface = Class.forName("android.content.pm.IPackageInstaller");
+                if (!iface.isInstance(real)) return real;
+                final Object target = real;
+                return java.lang.reflect.Proxy.newProxyInstance(iface.getClassLoader(), new Class<?>[]{iface},
+                        (proxy, m, a) -> {
+                            if (a != null) {
+                                String guest = BActivityThread.getAppPackageName();
+                                String host = BlackBoxCore.getHostPkg();
+                                for (int i = 0; i < a.length; i++) {
+                                    if (a[i] instanceof String && a[i].equals(guest)) a[i] = host;
+                                }
+                            }
+                            try {
+                                return m.invoke(target, a);
+                            } catch (java.lang.reflect.InvocationTargetException e) {
+                                throw e.getCause() != null ? e.getCause() : e;
+                            }
+                        });
+            } catch (Throwable t) {
+                Slog.w("IPackageManagerProxy", "getPackageInstaller wrap failed", t);
+                return real;
+            }
+        }
+    }
+
     @ProxyMethod("getInstallerPackageName")
     public static class GetInstallerPackageName extends MethodHook {
         @Override
