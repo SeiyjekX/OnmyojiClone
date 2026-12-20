@@ -334,7 +334,7 @@ public class BActivityThread extends IBActivityThread.Stub {
     private Object createBindApplicationData(String packageName, String processName) {
         try {
             
-            PackageInfo packageInfo = BlackBoxCore.getBPackageManager().getPackageInfo(packageName, PackageManager.GET_PROVIDERS, getUserId());
+            PackageInfo packageInfo = findPackageInfo(packageName);
             ApplicationInfo applicationInfo = packageInfo.applicationInfo;
             
             
@@ -355,6 +355,22 @@ public class BActivityThread extends IBActivityThread.Stub {
         }
     }
 
+    // A fresh stub process has no app config yet, so getUserId() is 0 and the lookup used to miss
+    // packages installed in a clone slot (user 10+). Fall back to every known user.
+    private PackageInfo findPackageInfo(String packageName) {
+        PackageInfo info = BlackBoxCore.getBPackageManager().getPackageInfo(packageName, PackageManager.GET_PROVIDERS, getUserId());
+        if (info != null && info.applicationInfo != null) return info;
+        try {
+            for (top.niunaijun.blackbox.core.system.user.BUserInfo u : BlackBoxCore.get().getUsers()) {
+                info = BlackBoxCore.getBPackageManager().getPackageInfo(packageName, PackageManager.GET_PROVIDERS, u.id);
+                if (info != null && info.applicationInfo != null) return info;
+            }
+        } catch (Throwable t) {
+            Slog.w(TAG, "findPackageInfo fallback failed", t);
+        }
+        return null;
+    }
+
     public synchronized void handleBindApplication(String packageName, String processName) {
         if (isInit())
             return;
@@ -363,7 +379,10 @@ public class BActivityThread extends IBActivityThread.Stub {
         } catch (Throwable ignored) {
         }
 
-        PackageInfo packageInfo = BlackBoxCore.getBPackageManager().getPackageInfo(packageName, PackageManager.GET_PROVIDERS, BActivityThread.getUserId());
+        PackageInfo packageInfo = findPackageInfo(packageName);
+        if (packageInfo == null || packageInfo.applicationInfo == null) {
+            throw new IllegalStateException("Guest package not installed: " + packageName);
+        }
         ApplicationInfo applicationInfo = packageInfo.applicationInfo;
         if (packageInfo.providers == null) {
             packageInfo.providers = new ProviderInfo[]{};

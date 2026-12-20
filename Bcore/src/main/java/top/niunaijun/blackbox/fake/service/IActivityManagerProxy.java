@@ -593,6 +593,12 @@ public class IActivityManagerProxy extends ClassInvocationStub {
                     args[i] = null;
                 }
             }
+            // The guest runs under the host uid, which may not send as USER_ALL (-1).
+            // Send as the host's own user instead of being denied.
+            if (args.length > 0 && args[args.length - 1] instanceof Integer
+                    && ((Integer) args[args.length - 1]) < 0) {
+                args[args.length - 1] = android.os.Process.myUid() / 100000;
+            }
             return method.invoke(who, args);
         }
 
