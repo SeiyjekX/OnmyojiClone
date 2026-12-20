@@ -578,7 +578,11 @@ public class IActivityManagerProxy extends ClassInvocationStub {
             String resolvedType = (String) args[intentIndex + 1];
             Intent proxyIntent = BlackBoxCore.getBActivityManager().sendBroadcast(intent, resolvedType, BActivityThread.getUserId());
             if (proxyIntent != null) {
-                proxyIntent.setExtrasClassLoader(BActivityThread.getApplication().getClassLoader());
+                // Application is still null while a guest runs attachBaseContext (Google Play Services does
+                // this), which used to throw here and break its module configuration.
+                android.app.Application guestApp = BActivityThread.getApplication();
+                proxyIntent.setExtrasClassLoader(guestApp != null
+                        ? guestApp.getClassLoader() : BlackBoxCore.getApplication().getClassLoader());
                 ProxyBroadcastRecord.saveStub(proxyIntent, intent, BActivityThread.getUserId());
                 args[intentIndex] = proxyIntent;
             }

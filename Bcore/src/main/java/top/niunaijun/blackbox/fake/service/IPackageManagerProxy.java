@@ -289,6 +289,24 @@ public class IPackageManagerProxy extends BinderInvocationStub {
             if (AppSystemEnv.isOpenPackage(packageName)) {
                 return method.invoke(who, args);
             }
+            // The framework itself asks for the bound app at the end of handleBindApplication and
+            // dereferences the answer, so a null there kills the process. Answer from the real service.
+            if (packageName != null && packageName.equals(BlackBoxCore.getHostPkg())) {
+                return method.invoke(who, args);
+            }
+            if (packageName != null && packageName.equals(BActivityThread.getAppPackageName())
+                    && BActivityThread.getApplication() != null) {
+                return BActivityThread.getApplication().getApplicationInfo();
+            }
+            for (StackTraceElement e : Thread.currentThread().getStackTrace()) {
+                if ("handleBindApplication".equals(e.getMethodName())) {
+                    try {
+                        return method.invoke(who, args);
+                    } catch (Throwable ignored) {
+                        return null;
+                    }
+                }
+            }
             return null;
         }
     }
