@@ -91,4 +91,7 @@
     <string name="msg_google_on">Google services added to %1$s</string>
     <string name="msg_google_off">Google services removed from %1$s</string>
     <string name="msg_google_missing">This device has no Google services to share</string>
+    <string name="msg_google_failed">Google services install failed %1$s</string>
+    <string name="msg_log_copied">Recent log copied, paste it into your bug report</string>
+    <string name="msg_log_empty">Could not read the log</string>
 </resources>

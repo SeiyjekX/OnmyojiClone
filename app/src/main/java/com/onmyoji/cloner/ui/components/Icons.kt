@@ -16,7 +16,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import kotlin.math.cos
 import kotlin.math.sin
 
-enum class OIcon { Plus, Close, Back, Search, Trash, Copy, Purify, Pin, Seal }
+enum class OIcon { Plus, Close, Back, Search, Trash, Copy, Purify, Pin, Seal, Log }
 
 /** Line icons drawn in code on a 24 unit grid, so no icon font or emoji is involved. */
 @Composable
@@ -92,6 +92,12 @@ fun OIconView(icon: OIcon, tint: Color, modifier: Modifier = Modifier, strokeWid
                 }
                 drawPath(drop, tint, style = stroke)
                 drawCircle(tint, 2.5f * s, p(12f, 10f), style = stroke)
+            }
+            OIcon.Log -> {
+                drawRoundRect(tint, p(5f, 3f), Size(14f * s, 18f * s), CornerRadius(2.5f * s), style = stroke)
+                line(9f, 8f, 15f, 8f)
+                line(9f, 12f, 15f, 12f)
+                line(9f, 16f, 13f, 16f)
             }
             OIcon.Seal -> {
                 drawCircle(tint, 10f * s, p(12f, 12f), style = stroke)

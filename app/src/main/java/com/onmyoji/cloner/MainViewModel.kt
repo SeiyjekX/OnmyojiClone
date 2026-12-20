@@ -140,7 +140,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             )
             val result = engine.install(entry)
             if (result.isSuccess && BlackBoxEngine.needsGoogle(getApplication(), pkg) && engine.googleSupported) {
-                engine.installGoogle(entry)
+                engine.installGoogle(entry).onFailure {
+                    toast(str(R.string.msg_google_failed, it.message ?: ""))
+                    delay(2900)
+                }
             }
             val notLinked = result.exceptionOrNull() is EngineNotLinked
             if (result.isSuccess || notLinked) {
@@ -188,6 +191,22 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Copies the app's own recent log to the clipboard so it can be pasted into a bug report. Stays on device. */
+    fun copyLog() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val text = runCatching {
+                val p = Runtime.getRuntime().exec(arrayOf("logcat", "-d", "-t", "800", "-v", "threadtime"))
+                p.inputStream.bufferedReader().readText().takeLast(60_000)
+            }.getOrDefault("")
+            withContext(Dispatchers.Main) {
+                val cm = getApplication<Application>().getSystemService(android.content.Context.CLIPBOARD_SERVICE)
+                    as android.content.ClipboardManager
+                cm.setPrimaryClip(android.content.ClipData.newPlainText("log", text))
+                toast(str(if (text.isEmpty()) R.string.msg_log_empty else R.string.msg_log_copied))
+            }
+        }
+    }
+
     fun toggleGoogle(entry: CloneEntry) {
         val on = entry.id in _googleSlots.value
         runRitual(RitualKind.Add) {
@@ -196,6 +215,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 when {
                     result.isSuccess -> str(if (on) R.string.msg_google_off else R.string.msg_google_on, entry.displayName)
                     result.exceptionOrNull() is GoogleMissing -> str(R.string.msg_google_missing)
+                    result.isFailure && result.exceptionOrNull() !is EngineNotLinked ->
+                        str(R.string.msg_google_failed, result.exceptionOrNull()?.message ?: "")
                     result.exceptionOrNull() is EngineNotLinked -> str(R.string.msg_not_linked)
                     else -> str(R.string.msg_failed)
                 }

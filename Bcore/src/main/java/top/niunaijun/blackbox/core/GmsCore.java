@@ -47,6 +47,11 @@ public class GmsCore {
         return GOOGLE_APP.contains(str) || GOOGLE_SERVICE.contains(str);
     }
 
+    /** Without these three Google sign-in and Play Services APIs cannot work at all. */
+    private static boolean isRequired(String packageName) {
+        return GMS_PKG.equals(packageName) || GSF_PKG.equals(packageName) || VENDING_PKG.equals(packageName);
+    }
+
     private static InstallResult installPackages(Set<String> list, int userId) {
         BlackBoxCore blackBoxCore = BlackBoxCore.get();
         for (String packageName : list) {
@@ -61,7 +66,10 @@ public class GmsCore {
             }
             InstallResult installResult = blackBoxCore.installPackageAsUser(packageName, userId);
             if (!installResult.success) {
-                return installResult;
+                top.niunaijun.blackbox.utils.Slog.w("GmsCore", "install failed: " + packageName + " -> " + installResult.msg);
+                if (isRequired(packageName)) {
+                    return installResult;
+                }
             }
         }
         return new InstallResult();

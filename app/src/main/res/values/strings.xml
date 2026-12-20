@@ -91,4 +91,7 @@
     <string name="msg_google_on">ติดตั้งบริการ Google ให้ %1$s แล้ว</string>
     <string name="msg_google_off">ถอนบริการ Google ออกจาก %1$s แล้ว</string>
     <string name="msg_google_missing">เครื่องนี้ไม่มีบริการ Google ให้ใช้ร่วม</string>
+    <string name="msg_google_failed">ติดตั้งบริการ Google ไม่สำเร็จ %1$s</string>
+    <string name="msg_log_copied">คัดลอก log ล่าสุดแล้ว วางส่งให้ผู้พัฒนาได้</string>
+    <string name="msg_log_empty">อ่าน log ไม่ได้</string>
 </resources>

@@ -86,7 +86,8 @@ private fun AppRoot(vm: MainViewModel = viewModel()) {
                     onClone = vm::cloneAgain,
                     onClear = vm::clearData,
                     onDelete = vm::delete,
-                    onMock = vm::openMock
+                    onMock = vm::openMock,
+                    onLog = vm::copyLog
                 )
                 Screen.Pick -> PickAppScreen(
                     apps = apps,

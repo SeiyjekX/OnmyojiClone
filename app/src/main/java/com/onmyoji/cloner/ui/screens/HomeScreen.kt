@@ -83,7 +83,8 @@ fun HomeScreen(
     onClone: (CloneEntry) -> Unit,
     onClear: (CloneEntry) -> Unit,
     onDelete: (CloneEntry) -> Unit,
-    onMock: () -> Unit
+    onMock: () -> Unit,
+    onLog: () -> Unit
 ) {
     var selected by remember { mutableStateOf<CloneEntry?>(null) }
 
@@ -95,7 +96,7 @@ fun HomeScreen(
                     .fillMaxSize()
                     .statusBarsPadding()
             ) {
-                Header(count = entries.size, onMock = onMock)
+                Header(count = entries.size, onMock = onMock, onLog = onLog)
                 if (entries.isEmpty()) {
                     EmptyState(engineReady)
                 } else {
@@ -141,7 +142,7 @@ fun HomeScreen(
 }
 
 @Composable
-private fun Header(count: Int, onMock: () -> Unit) {
+private fun Header(count: Int, onMock: () -> Unit, onLog: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -165,6 +166,18 @@ private fun Header(count: Int, onMock: () -> Unit) {
             )
             Text(stringResource(R.string.home_count, count), color = Ink.Mist, fontSize = 12.sp)
         }
+        Box(
+            Modifier
+                .size(44.dp)
+                .clip(CircleShape)
+                .background(Ink.Indigo2.copy(alpha = 0.8f))
+                .goldBorder(CircleShape, alpha = 0.6f)
+                .clickable(onClick = onLog),
+            contentAlignment = Alignment.Center
+        ) {
+            OIconView(OIcon.Log, Ink.Gold, Modifier.size(22.dp))
+        }
+        Spacer(Modifier.size(10.dp))
         Box(
             Modifier
                 .size(44.dp)
