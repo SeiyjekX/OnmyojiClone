@@ -1,6 +1,7 @@
 package com.onmyoji.cloner.engine
 
 import android.content.Context
+import android.content.pm.PackageManager
 import com.onmyoji.cloner.data.CloneEntry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -68,10 +69,16 @@ class BlackBoxEngine : CloneEngine {
     }
 
     companion object {
-        /** Packages that cannot work without Google services in the same slot. */
-        fun needsGoogle(pkg: String): Boolean =
-            pkg.startsWith("com.google.android.") || pkg == "com.android.vending" ||
+        /** Google apps, and any app that embeds Google Play Services (sign-in, maps, push). */
+        fun needsGoogle(context: Context, pkg: String): Boolean {
+            if (pkg.startsWith("com.google.android.") || pkg == "com.android.vending" ||
                 pkg == "com.android.chrome" || pkg.startsWith("com.google.earth")
+            ) return true
+            return runCatching {
+                val info = context.packageManager.getApplicationInfo(pkg, PackageManager.GET_META_DATA)
+                info.metaData?.containsKey("com.google.android.gms.version") == true
+            }.getOrDefault(false)
+        }
 
         /** Called from Application.attachBaseContext in every process. */
         fun attach(base: Context) {

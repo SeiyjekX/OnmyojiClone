@@ -104,7 +104,7 @@ public class GmsProxy extends BinderInvocationStub {
             } catch (Exception e) {
                 Slog.w(TAG, "GmsProxy: Authentication error, returning success", e);
                 
-                return createMockAuthResult();
+                throw e;
             }
         }
     }
@@ -134,7 +134,7 @@ public class GmsProxy extends BinderInvocationStub {
                 return method.invoke(who, args);
             } catch (Exception e) {
                 Slog.w(TAG, "GmsProxy: GetToken error, returning mock token", e);
-                return "mock_gms_token_" + System.currentTimeMillis();
+                throw e;
             }
         }
     }

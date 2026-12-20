@@ -139,7 +139,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 createdAt = System.currentTimeMillis()
             )
             val result = engine.install(entry)
-            if (result.isSuccess && BlackBoxEngine.needsGoogle(pkg) && engine.googleSupported) {
+            if (result.isSuccess && BlackBoxEngine.needsGoogle(getApplication(), pkg) && engine.googleSupported) {
                 engine.installGoogle(entry)
             }
             val notLinked = result.exceptionOrNull() is EngineNotLinked
