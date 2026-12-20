@@ -48,6 +48,31 @@ class BlackBoxEngine : CloneEngine {
         c.uninstallPackageAsUser(entry.pkg, entry.userId)
     }
 
+    override suspend fun diagnostics(entries: List<CloneEntry>): String = withContext(Dispatchers.IO) {
+        val sb = StringBuilder()
+        val gp = listOf(
+            "com.google.android.gms", "com.google.android.gsf", "com.google.android.gsf.login",
+            "com.android.vending"
+        )
+        runCatching {
+            val c = BlackBoxCore.get()
+            sb.append("services=").append(c.areServicesAvailable()).append(" hostGms=").append(c.isSupportGms).append('\n')
+            val pm = BlackBoxCore.getPackageManager()
+            gp.forEach { p ->
+                val v = runCatching { pm.getPackageInfo(p, 0).versionName }.getOrNull()
+                sb.append("host ").append(p).append(" = ").append(v ?: "MISSING").append('\n')
+            }
+            entries.forEach { e ->
+                sb.append("slot user=").append(e.userId).append(' ').append(e.pkg).append(" installed=")
+                    .append(runCatching { c.isInstalled(e.pkg, e.userId) }.getOrNull()).append(" google:")
+                gp.forEach { p -> sb.append(' ').append(p.substringAfterLast('.')).append('=')
+                    .append(runCatching { c.isInstalled(p, e.userId) }.getOrNull()) }
+                sb.append('\n')
+            }
+        }.onFailure { sb.append("diagnostics error: ").append(it).append('\n') }
+        sb.toString()
+    }
+
     override val googleSupported: Boolean
         get() = runCatching { BlackBoxCore.get().isSupportGms }.getOrDefault(false)
 

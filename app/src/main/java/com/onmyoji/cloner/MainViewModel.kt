@@ -194,6 +194,17 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** Copies the app's own recent log to the clipboard so it can be pasted into a bug report. Stays on device. */
     fun copyLog() {
         viewModelScope.launch(Dispatchers.IO) {
+            val ctx = getApplication<Application>()
+            val head = StringBuilder()
+            head.append("Android ").append(android.os.Build.VERSION.SDK_INT).append(' ')
+                .append(android.os.Build.MANUFACTURER).append(' ').append(android.os.Build.MODEL)
+                .append(" abi=").append(android.os.Build.SUPPORTED_ABIS.joinToString(",")).append('\n')
+            head.append(runCatching { engine.diagnostics(_entries.value) }.getOrDefault("")).append('\n')
+            val crashes = runCatching {
+                java.io.File(ctx.filesDir, "crash_logs").listFiles()
+                    ?.sortedByDescending { it.lastModified() }?.take(2)
+                    ?.joinToString("\n----\n") { it.name + "\n" + it.readText().takeLast(9_000) }
+            }.getOrNull().orEmpty()
             val text = runCatching {
                 val noise = listOf(
                     "ApplicationPackageManager", "BLASTBufferQueue", "BufferQueue", "libPerfCtl",
@@ -202,14 +213,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 val p = Runtime.getRuntime().exec(arrayOf("logcat", "-d", "-t", "6000", "-v", "threadtime"))
                 p.inputStream.bufferedReader().readLines()
                     .filter { l -> noise.none { l.contains(it) } }
-                    .takeLast(500)
+                    .takeLast(350)
                     .joinToString("\n")
-                    .takeLast(60_000)
+                    .takeLast(40_000)
             }.getOrDefault("")
+            val report = head.toString() + "\n=== CRASH FILES ===\n" + crashes + "\n\n=== LOG ===\n" + text
             withContext(Dispatchers.Main) {
                 val cm = getApplication<Application>().getSystemService(android.content.Context.CLIPBOARD_SERVICE)
                     as android.content.ClipboardManager
-                cm.setPrimaryClip(android.content.ClipData.newPlainText("log", text))
+                cm.setPrimaryClip(android.content.ClipData.newPlainText("log", report))
                 toast(str(if (text.isEmpty()) R.string.msg_log_empty else R.string.msg_log_copied))
             }
         }

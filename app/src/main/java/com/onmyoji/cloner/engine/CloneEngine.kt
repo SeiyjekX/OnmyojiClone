@@ -20,6 +20,8 @@ interface CloneEngine {
 
     /** True when the real device has Google Mobile Services that can be shared with a slot. */
     val googleSupported: Boolean get() = false
+    /** Plain text facts about the slots, for bug reports. */
+    suspend fun diagnostics(entries: List<CloneEntry>): String = ""
     suspend fun hasGoogle(entry: CloneEntry): Boolean = false
     suspend fun installGoogle(entry: CloneEntry): Result<Unit> = Result.failure(EngineNotLinked())
     suspend fun removeGoogle(entry: CloneEntry): Result<Unit> = Result.failure(EngineNotLinked())
