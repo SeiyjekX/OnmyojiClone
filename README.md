@@ -21,28 +21,30 @@
 เอฟเฟกต์พิธีกรรม (วงเวทย์หมุน กลีบซากุระ ไฟวิญญาณ ข้อความคาถา) แสดงตอนเปิดแอป โหลดแอป เพิ่มแอป โคลน ล้างข้อมูล และลบ
 ไอคอนทุกตัววาดด้วยโค้ด ไม่มีอีโมจิ
 
-## แกนจำลอง (ต้องต่อเพิ่ม)
+## แกนจำลอง
 
-การรันแอปอื่นในช่องแยกต้องมีไลบรารีจำลองระบบ (virtualization core) ซึ่งไม่ได้รวมอยู่ในโปรเจกต์นี้
-โปรเจกต์มีสัญญากลางที่ `engine/CloneEngine.kt`:
+ใช้ NewBlackbox (Apache-2.0, https://github.com/ALEX5402/NewBlackbox) ฝังเป็นโมดูล `Bcore`, `black-reflection`, `compiler`
+ไฟล์สัญญาอนุญาตอยู่ที่ `licenses/` สัญญากลางระหว่างหน้าจอกับแกนอยู่ที่ `engine/CloneEngine.kt`
+และ `engine/BlackBoxEngine.kt` เป็นตัวเชื่อม แต่ละช่องใช้เลขผู้ใช้ (userId) เริ่มจาก 10
 
-```kotlin
-interface CloneEngine {
-    val isReady: Boolean
-    suspend fun install(entry: CloneEntry): Result<Unit>
-    suspend fun launch(entry: CloneEntry): Result<Unit>
-    suspend fun clearData(entry: CloneEntry): Result<Unit>
-    suspend fun uninstall(entry: CloneEntry): Result<Unit>
-}
-```
+ข้อกำหนดการ build: JDK 21, NDK 29.0.13846066, minSdk 26 (Android 8+), targetSdk 28 (แกนต้องใช้)
+Android 14 ขึ้นไปจะเตือนว่าเป็นแอปรุ่นเก่าตอนติดตั้ง
 
-ขั้นตอน:
+การแก้ไขที่ทำกับแกนต้นฉบับ:
 
-1. เพิ่มไลบรารีแกนจำลองที่เลือกใน `app/build.gradle.kts` (ตรวจสิทธิ์ใช้งานและเวอร์ชัน Android ที่รองรับก่อน)
-2. สร้างคลาสที่ implement `CloneEngine` แล้วเรียกฟังก์ชันของไลบรารีในแต่ละเมธอด ใช้ `entry.userId` เป็นเลขช่อง
-3. แก้ `Engines.create()` ให้คืนคลาสนั้น และตั้ง `isReady = true`
+- ปิดการอัปโหลด log ออกนอกเครื่อง (ต้นฉบับส่ง logcat ไปเซิร์ฟเวอร์ภายนอก)
+- ถอดบัญชีและโทเค็นปลอมของ Google ออก การล็อกอินใช้ขั้นตอนจริงของ Google
+- ปิด log ระดับ verbose/debug/info เพื่อลดภาระตอนเริ่มโปรเซส
+- แก้ข้อผิดพลาดตอน bind แอป การส่ง broadcast และการเรียก PackageInstaller ของแอปในช่อง
 
-ระหว่างที่ยังไม่ต่อ หน้าแรกจะแสดงแถบแจ้งเตือน การเพิ่มและลบช่องบันทึกเป็นรายการในแอป ส่วนเปิดแอปและล้างข้อมูลจะแจ้งว่าทำไม่ได้
+## บริการ Google
+
+แอปที่ต้องใช้ Google (Play Store, Chrome, Google app, Gmail ฯลฯ) จะติดตั้ง GMS ลงในช่องให้อัตโนมัติ
+เปิดปิดต่อช่องได้จากเมนูกดค้าง ความเข้ากันได้ยังไม่ยืนยันบนทุกเครื่อง การล็อกอินบัญชี Google ขึ้นกับเครื่องและเวอร์ชัน GMS
+
+## รายงานข้อผิดพลาด
+
+ปุ่มเอกสารที่หัวหน้าแรกคัดลอกรายงาน (ข้อมูลเครื่อง สถานะ Google ต่อช่อง log ล่าสุด) ไปยังคลิปบอร์ดในเครื่อง ไม่ส่งออกอินเทอร์เน็ต
 
 ## ตำแหน่งจำลอง
 
